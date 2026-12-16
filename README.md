@@ -17,3 +17,5 @@ the folder tree should look like this:
 └── readme.txt
 
 you need a graphical browser to run it.
+
+https://github.com/czech858/angband_forge/blob/main/screenshot.png
