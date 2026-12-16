@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angband Forge</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="sigil">&#9876;</span>
+    <div>
+      <h1>Angband Forge</h1>
+      <div class="sub" id="tree-path">loading&hellip;</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="build-state" id="build-state">
+      <span class="dot" id="build-dot"></span>
+      <span id="build-label">idle</span>
+    </div>
+    <button class="btn ghost" id="btn-validate" title="Check every data file">Validate</button>
+    <button class="btn gold" id="btn-build" title="Recompile the game">Build game</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar">
+    <div class="nav-group">
+      <div class="nav-title">Content</div>
+      <ul id="type-list" class="nav-list"></ul>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">Custom</div>
+      <ul class="nav-list">
+        <li><button class="nav-btn" data-view="scripts"><span class="ico">&#128220;</span>Scripts</button></li>
+        <li><button class="nav-btn" data-view="scenarios"><span class="ico">&#127963;</span>Scenarios</button></li>
+        <li><button class="nav-btn" data-view="raw"><span class="ico">&#128196;</span>Raw data files</button></li>
+        <li><button class="nav-btn" data-view="validate"><span class="ico">&#9878;</span>Validation</button></li>
+        <li><button class="nav-btn" data-view="help"><span class="ico">&#10067;</span>Scripting guide</button></li>
+      </ul>
+    </div>
+    <div class="nav-foot" id="meta-foot"></div>
+  </nav>
+
+  <main class="workspace">
+    <!-- ============ record view ============ -->
+    <section class="view" id="view-records">
+      <div class="pane list-pane">
+        <div class="pane-head">
+          <input id="search" class="search" type="search" placeholder="Filter&hellip;" autocomplete="off">
+          <button class="btn small gold" id="btn-new" title="Create a new record">+ New</button>
+        </div>
+        <div class="list-head">
+          <h2 id="list-title">Objects</h2>
+          <span class="count" id="list-count"></span>
+        </div>
+        <ul class="record-list" id="record-list"></ul>
+      </div>
+
+      <div class="pane detail-pane">
+        <div class="empty" id="detail-empty">
+          <div class="empty-sigil">&#9876;</div>
+          <p>Select a record on the left, or create a new one.</p>
+        </div>
+        <div class="detail" id="detail" hidden>
+          <div class="detail-head">
+            <div>
+              <h2 id="detail-title">&nbsp;</h2>
+              <div class="crumb" id="detail-crumb"></div>
+            </div>
+            <div class="detail-actions">
+              <button class="btn ghost small" id="btn-duplicate">Duplicate</button>
+              <button class="btn danger small" id="btn-delete">Delete</button>
+              <button class="btn gold" id="btn-save">Save</button>
+            </div>
+          </div>
+          <div class="tabs" id="detail-tabs">
+            <button class="tab active" data-tab="fields">Fields</button>
+            <button class="tab" data-tab="script">Script</button>
+            <button class="tab" data-tab="map" hidden>Map</button>
+            <button class="tab" data-tab="raw">Directives</button>
+          </div>
+          <div class="tab-body" id="tab-fields"></div>
+          <div class="tab-body" id="tab-script" hidden></div>
+          <div class="tab-body" id="tab-map" hidden></div>
+          <div class="tab-body" id="tab-raw" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ scripts ============ -->
+    <section class="view" id="view-scripts" hidden>
+      <div class="pane list-pane">
+        <div class="pane-head">
+          <input id="script-search" class="search" type="search" placeholder="Filter scripts&hellip;">
+        </div>
+        <div class="list-head"><h2>Script index</h2><span class="count" id="script-count"></span></div>
+        <ul class="record-list" id="script-list"></ul>
+      </div>
+      <div class="pane detail-pane">
+        <div class="detail">
+          <div class="detail-head">
+            <div><h2>Script library</h2><div class="crumb">Every script in <code>lib/custom/scripts/index.txt</code></div></div>
+            <div class="detail-actions">
+              <button class="btn ghost small" id="btn-script-log">View log</button>
+              <button class="btn ghost small" id="btn-script-runtime"
+                title="Run the test frontend and exercise every hook">Run hook test</button>
+            </div>
+          </div>
+          <div class="script-help" id="script-help">
+            <p>Scripts are real Lua hooks executed by the game. Attach one to an object, NPC, trap,
+              vault, room or scenario, then press <strong>Build game</strong>.</p>
+            <p>Select a script to edit it, or open a record's <em>Script</em> tab to attach one.</p>
+          </div>
+          <div id="script-detail" hidden>
+            <div class="script-meta" id="script-meta"></div>
+            <textarea id="script-text" class="code" spellcheck="false"></textarea>
+            <div class="script-bar">
+              <button class="btn ghost small" id="btn-script-validate">Check syntax</button>
+              <button class="btn danger small" id="btn-script-delete">Remove</button>
+              <span class="spacer"></span>
+              <span class="hint" id="script-hint"></span>
+              <button class="btn gold" id="btn-script-save">Save script</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ scenarios ============ -->
+    <section class="view" id="view-scenarios" hidden>
+      <div class="pane list-pane">
+        <div class="pane-head">
+          <button class="btn small gold" id="btn-new-scenario">+ New scenario</button>
+        </div>
+        <div class="list-head"><h2>Scenarios</h2><span class="count" id="scenario-count"></span></div>
+        <ul class="record-list" id="scenario-list"></ul>
+      </div>
+      <div class="pane detail-pane">
+        <div class="empty" id="scenario-empty">
+          <div class="empty-sigil">&#127963;</div>
+          <p>A scenario bundles a quest, a depth, maps, monsters and a script.<br>
+             Deploying writes the quest and script into the game.</p>
+        </div>
+        <div class="detail" id="scenario-detail" hidden>
+          <div class="detail-head">
+            <div><h2 id="scenario-title">&nbsp;</h2><div class="crumb" id="scenario-crumb"></div></div>
+            <div class="detail-actions">
+              <button class="btn danger small" id="btn-scenario-delete">Delete</button>
+              <button class="btn ghost small" id="btn-scenario-deploy">Deploy</button>
+              <button class="btn gold" id="btn-scenario-save">Save</button>
+            </div>
+          </div>
+          <div class="tab-body" id="scenario-form"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ raw ============ -->
+    <section class="view" id="view-raw" hidden>
+      <div class="pane list-pane">
+        <div class="pane-head">
+          <input id="raw-search" class="search" type="search" placeholder="Filter files&hellip;">
+        </div>
+        <div class="list-head"><h2>lib/gamedata</h2><span class="count" id="raw-count"></span></div>
+        <ul class="record-list" id="raw-list"></ul>
+      </div>
+      <div class="pane detail-pane">
+        <div class="detail">
+          <div class="detail-head">
+            <div><h2 id="raw-title">Raw editor</h2><div class="crumb">Whole-file editing with a backup on save</div></div>
+            <div class="detail-actions"><button class="btn gold" id="btn-raw-save">Save file</button></div>
+          </div>
+          <textarea id="raw-text" class="code tall" spellcheck="false" placeholder="Choose a file&hellip;"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ validation ============ -->
+    <section class="view" id="view-validate" hidden>
+      <div class="pane wide-pane">
+        <div class="detail">
+          <div class="detail-head">
+            <div><h2>Validation</h2><div class="crumb" id="validate-crumb">Checking data files&hellip;</div></div>
+            <div class="detail-actions"><button class="btn ghost small" id="btn-revalidate">Re-run</button></div>
+          </div>
+          <div id="validate-results" class="issues"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ help ============ -->
+    <section class="view" id="view-help" hidden>
+      <div class="pane wide-pane">
+        <div class="detail prose" id="help-body"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- build drawer -->
+<div class="drawer" id="build-drawer" hidden>
+  <div class="drawer-head">
+    <div><strong>Build</strong> <span id="build-drawer-state" class="badge"></span></div>
+    <div class="drawer-actions">
+      <label class="check"><input type="checkbox" id="build-clean"> clean</label>
+      <button class="btn ghost small" id="btn-build-close">Close</button>
+    </div>
+  </div>
+  <pre class="build-log" id="build-log"></pre>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- modal -->
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3 id="modal-title">Title</h3><button class="btn ghost small" id="modal-close">&times;</button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
